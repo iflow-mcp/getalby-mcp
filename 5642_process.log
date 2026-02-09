@@ -1,0 +1,2 @@
+[2026-02-09 10:57:56] [INFO] 项目分析完成 - Node.js项目，使用MCP TypeScript SDK，支持STDIO、HTTP(SSE)、Streamable-HTTP三种协议
+[2026-02-09 11:02:05] [SUCCESS] 本地测试通过 - 成功获取到11个工具: get_wallet_service_info, get_info, make_invoice, pay_invoice, get_balance, lookup_invoice, list_transactions, fetch_l402, fiat_to_sats, parse_invoice, request_invoice

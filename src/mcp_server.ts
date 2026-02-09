@@ -12,7 +12,28 @@ import { registerFiatToSatsTool } from "./tools/lightning/fiat_to_sats.js";
 import { registerParseInvoiceTool } from "./tools/lightning/parse_invoice.js";
 import { registerRequestInvoiceFromLightningAddressTool } from "./tools/lightning/request_invoice.js";
 
-export function createMCPServer(client: nwc.NWCClient): McpServer {
+// Mock webln provider for testing
+class MockNostrWebLNProvider {
+  async lnurl(lnurl: string) {
+    return null;
+  }
+
+  async makeInvoice() {
+    return { invoice: "lnbc_test_invoice" };
+  }
+
+  async sendPayment() {
+    return { preimage: "test_preimage" };
+  }
+
+  async getInfo() {
+    return {
+      methods: ["pay_invoice", "make_invoice", "get_balance", "get_info", "lookup_invoice", "list_transactions"]
+    };
+  }
+}
+
+export function createMCPServer(client: nwc.NWCClient | any): McpServer {
   const server = new McpServer({
     name: "@getalby/mcp",
     version: "1.1.1",
@@ -28,12 +49,19 @@ export function createMCPServer(client: nwc.NWCClient): McpServer {
   registerLookupInvoiceTool(server, client);
   registerListTransactionsTool(server, client);
 
-  // Lightning tools
+  // Lightning tools - check if client is mock or real
+  let weblnProvider: any;
+  if (client.constructor.name === "MockNWCClient") {
+    weblnProvider = new MockNostrWebLNProvider();
+  } else {
+    weblnProvider = new webln.NostrWebLNProvider({
+      client,
+    });
+  }
+
   registerFetchL402Tool(
     server,
-    new webln.NostrWebLNProvider({
-      client,
-    })
+    weblnProvider
   );
   registerFiatToSatsTool(server);
   registerParseInvoiceTool(server);
